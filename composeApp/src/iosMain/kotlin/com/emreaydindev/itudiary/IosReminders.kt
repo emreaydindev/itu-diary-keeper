@@ -60,8 +60,7 @@ private const val MAX_REMINDERS = 54
 
 class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
-    // Main, not Default: building the notification action on a background thread crashed some launches,
-    // and iOS wants the answer to a tapped notification on the main thread.
+    // iOS wants the answer to a tapped notification on the main thread.
     private val scope = CoroutineScope(Dispatchers.Main)
     private val delegate = Delegate()
 
@@ -69,7 +68,10 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
     fun listen() {
         center.delegate = delegate
         scope.launch {
-            val yes = UNNotificationAction.actionWithIdentifier(YES, getString(Res.string.notify_yes), UNNotificationActionOptionNone)
+            // Read the text before the call, not inside it. Otherwise YES is turned into an NSString first, iOS
+            // frees that while this waits for the text, and the app crashes.
+            val title = getString(Res.string.notify_yes)
+            val yes = UNNotificationAction.actionWithIdentifier(YES, title, UNNotificationActionOptionNone)
             val category = UNNotificationCategory.categoryWithIdentifier(QUESTION_CATEGORY, listOf(yes), emptyList<Any>(), UNNotificationCategoryOptionNone)
             center.setNotificationCategories(setOf(category))
         }
