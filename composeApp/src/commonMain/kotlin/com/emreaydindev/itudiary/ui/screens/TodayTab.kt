@@ -119,12 +119,7 @@ private fun LectureCard(app: AppController, state: AppState, lecture: Lecture, n
 internal fun StatusRow(status: AttendanceStatus?, onMark: (AttendanceStatus?) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AttendanceStatus.entries.forEach { option ->
-            val icon = when (option) {
-                AttendanceStatus.ATTENDED -> Icons.Check
-                AttendanceStatus.MISSED -> Icons.Cross
-                AttendanceStatus.CANCELLED -> Icons.Slash
-            }
-            Choice(statusText(option), status == option, { onMark(if (status == option) null else option) }, Modifier.weight(1f), icon)
+            Choice(statusText(option), status == option, { onMark(if (status == option) null else option) }, Modifier.weight(1f))
         }
     }
 }

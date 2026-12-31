@@ -26,6 +26,7 @@ import kotlinx.datetime.number
 import org.jetbrains.compose.resources.getString
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSTimeZone
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.timeZoneWithName
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -51,6 +52,8 @@ private const val REMINDER = "reminder:"
 private const val QUESTION = "question:"
 private const val QUESTION_CATEGORY = "check-in"
 private const val YES = "yes"
+private const val ASK_TIMES = "question-times"
+private const val DAY_SECONDS = 86_400
 
 /** iOS keeps at most 64 pending notifications per app; a few stay free for check-in questions. */
 private const val MAX_REMINDERS = 54
@@ -89,8 +92,12 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
         }
     }
 
-    /** Asks "Are you in ...?" at [at], or right away if that has come. */
+    /** Asks "Are you in ...?" at [at], or right away if that has come. Each class is asked about once. */
     suspend fun ask(building: String, lecture: Lecture, at: LocalDateTime) {
+        val id = "$QUESTION$building:${lecture.key}"
+        val now = Clock.System.now().epochSeconds
+        if (askTimes()[id]?.let { it <= now } == true) return
+        saveAskTimes(askTimes().filterValues { it > now - DAY_SECONDS } + (id to at.istanbulInstant().epochSeconds))
         val text = lecture.question()
         val content = UNMutableNotificationContent().apply {
             setTitle(text.title)
@@ -99,12 +106,22 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
             setCategoryIdentifier(QUESTION_CATEGORY)
             setUserInfo(mapOf<Any?, Any?>("lecture" to lecture.key))
         }
-        add("$QUESTION$building:${lecture.key}", content, at)
+        add(id, content, at)
     }
 
     /** Takes back questions not shown yet, for one building or for all. */
-    suspend fun withdrawQuestions(building: String? = null) =
-        removePending(if (building == null) QUESTION else "$QUESTION$building:")
+    suspend fun withdrawQuestions(building: String? = null) {
+        val withdrawn = removePending(if (building == null) QUESTION else "$QUESTION$building:")
+        saveAskTimes(askTimes() - withdrawn.toSet())
+    }
+
+    /** When each question was or will be shown, in epoch seconds. Survives iOS closing the app. */
+    private fun askTimes(): Map<String, Long> =
+        NSUserDefaults.standardUserDefaults.dictionaryForKey(ASK_TIMES).orEmpty().entries
+            .mapNotNull { (id, time) -> (id as? String)?.let { key -> (time as? Number)?.let { key to it.toLong() } } }.toMap()
+
+    private fun saveAskTimes(times: Map<String, Long>) =
+        NSUserDefaults.standardUserDefaults.setObject(times.toMap<Any?, Any?>(), ASK_TIMES)
 
     private fun add(id: String, content: UNMutableNotificationContent, at: LocalDateTime) {
         val wait = (at.istanbulInstant() - Clock.System.now()).inWholeSeconds
@@ -124,13 +141,14 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
         center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(id, content, trigger), null)
     }
 
-    private suspend fun removePending(prefix: String) {
+    private suspend fun removePending(prefix: String): List<String> {
         val ids = suspendCancellableCoroutine<List<String>> { waiting ->
             center.getPendingNotificationRequestsWithCompletionHandler { requests ->
                 waiting.resume(requests.orEmpty().mapNotNull { (it as? UNNotificationRequest)?.identifier }.filter { it.startsWith(prefix) })
             }
         }
         center.removePendingNotificationRequestsWithIdentifiers(ids)
+        return ids
     }
 
     private inner class Delegate : NSObject(), UNUserNotificationCenterDelegateProtocol {

@@ -89,15 +89,19 @@ class AndroidLocation(private val context: Context) : LocationAccess {
 
     override suspend fun updateCheckIns(state: AppState) {
         val work = WorkManager.getInstance(context)
-        work.cancelAllWorkByTag(TAG_CHECK_IN)
-        if (!hasBackgroundPermission()) return
+        if (!state.settings.locationCheckIn || !hasBackgroundPermission()) {
+            work.cancelAllWorkByTag(TAG_CHECK_IN)
+            return
+        }
+        // Checks already set are kept, as one may be running late. The worker looks at the current program
+        // before asking, so a check for a class that changed since does nothing.
         for (lecture in upcomingChecks(state, Clock.System.now().inIstanbul())) {
             val request = OneTimeWorkRequestBuilder<CheckInWorker>()
                 .setInitialDelay(delayUntil(lecture.checkAt), TimeUnit.MILLISECONDS)
                 .setInputData(workDataOf("lecture" to lecture.key))
                 .addTag(TAG_CHECK_IN)
                 .build()
-            work.enqueueUniqueWork("check-in-${lecture.key}", ExistingWorkPolicy.REPLACE, request)
+            work.enqueueUniqueWork("check-in-${lecture.key}", ExistingWorkPolicy.KEEP, request)
         }
     }
 

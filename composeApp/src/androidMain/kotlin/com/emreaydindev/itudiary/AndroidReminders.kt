@@ -16,6 +16,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -35,6 +36,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -69,7 +71,11 @@ class AndroidReminders(private val context: Context) : ReminderScheduler {
 
     override suspend fun schedule(reminders: List<Reminder>) {
         val work = WorkManager.getInstance(context)
-        work.cancelAllWorkByTag(TAG_REMINDER)
+        // Android may run jobs late. One that is already due is still wanted, so only future ones are replaced.
+        val now = Clock.System.now().toEpochMilliseconds()
+        work.getWorkInfosByTagFlow(TAG_REMINDER).first()
+            .filter { it.state == WorkInfo.State.ENQUEUED && it.nextScheduleTimeMillis > now }
+            .forEach { work.cancelWorkById(it.id) }
         for (reminder in reminders) {
             val text = reminder.text()
             val request = OneTimeWorkRequestBuilder<ReminderWorker>()

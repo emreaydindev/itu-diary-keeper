@@ -107,19 +107,15 @@ fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit, tint: Colo
 
 /** A choice among a few: filled when chosen. */
 @Composable
-fun Choice(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun Choice(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val ink = if (selected) Ink.Black else Ink.Soft
     Row(
         modifier.clip(CircleShape).background(if (selected) Ink.Yellow else Color.Transparent)
             .border(1.dp, if (selected) Ink.Yellow else Ink.Line, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 14.dp),
+            .clickable(role = Role.RadioButton, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Icon(icon, null, Modifier.size(15.dp), tint = ink)
-            Spacer(Modifier.size(6.dp))
-        }
         Text(text, style = MaterialTheme.typography.labelMedium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

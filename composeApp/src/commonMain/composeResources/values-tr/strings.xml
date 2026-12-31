@@ -105,6 +105,8 @@
     <string name="delete_folder_body">Klasörü ve içindeki her şeyi siler.</string>
     <string name="delete_note_body">Bu not telefonundan silinecek.</string>
     <string name="items_count">%1$s öğe</string>
+    <string name="percent">%%1$s</string>
+    <string name="decimal_point">,</string>
     <string name="cannot_open">Bu dosyayı açabilecek bir uygulama yok</string>
     <string name="sign_in">Giriş yap</string>
     <string name="sign_in_title">İTÜ hesabı</string>

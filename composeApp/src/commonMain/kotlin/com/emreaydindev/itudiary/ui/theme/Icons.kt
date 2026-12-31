@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /** The app's own line icons on a 24-unit grid. */
 object Icons {
-    val Today = icon("today", "M4 7h16 M4 12h10 M4 17h6 M18.5 13.5v6 M15.5 16.5h6")
+    val Today = icon("today", "M4.5 6h15v13.5h-15z M4.5 10.5h15 M8.5 3.5v4 M15.5 3.5v4 M9 15l2 2l4 -4")
     val Program = icon("program", "M4 5h6v6h-6z M14 5h6v9h-6z M4 15h6v4h-6z M14 18h6")
     val Courses = icon("courses", "M5 4.5h11a3 3 0 0 1 3 3v12h-11a3 3 0 0 1 -3 -3z M5 16.5a3 3 0 0 1 3 -3h11 M9 8.5h6")
     val Deadlines = icon("deadlines", "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0 -16 M12 8v4.5l3 2")
@@ -20,7 +20,6 @@ object Icons {
     val Plus = icon("plus", "M12 5v14 M5 12h14")
     val Check = icon("check", "M5 12.5l4.5 4.5l9.5 -10")
     val Cross = icon("cross", "M6 6l12 12 M18 6l-12 12")
-    val Slash = icon("slash", "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0 -16 M6.5 17.5l11 -11")
     val Search = icon("search", "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0 -12 M15 15l5 5")
     val Sync = icon("sync", "M5 11a7 7 0 0 1 12.5 -3.5l1.5 1.5 M19 4.5v4.5h-4.5 M19 13a7 7 0 0 1 -12.5 3.5l-1.5 -1.5 M5 19.5v-4.5h4.5")
     val File = icon("file", "M6 4h8l4 4v12h-12z M14 4v4h4 M9 13h6 M9 16h4")

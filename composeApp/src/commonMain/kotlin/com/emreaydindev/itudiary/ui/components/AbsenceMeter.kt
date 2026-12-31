@@ -18,15 +18,22 @@ import androidx.compose.ui.unit.dp
 import com.emreaydindev.itudiary.data.AbsenceLevel
 import com.emreaydindev.itudiary.data.AbsenceSummary
 import com.emreaydindev.itudiary.resources.Res
+import com.emreaydindev.itudiary.resources.decimal_point
 import com.emreaydindev.itudiary.resources.hours_left
 import com.emreaydindev.itudiary.resources.hours_missed
 import com.emreaydindev.itudiary.resources.limit_near
 import com.emreaydindev.itudiary.resources.limit_over
+import com.emreaydindev.itudiary.resources.percent
 import com.emreaydindev.itudiary.ui.theme.Ink
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
-fun percent(share: Double): String = "${(share * 1000).roundToInt() / 10.0}".removeSuffix(".0") + "%"
+/** "12.5%" in English, "%12,5" in Turkish. */
+@Composable
+fun percent(share: Double): String = stringResource(
+    Res.string.percent,
+    "${(share * 1000).roundToInt() / 10.0}".removeSuffix(".0").replace(".", stringResource(Res.string.decimal_point)),
+)
 
 /** The hours a student may miss, one bar each. Missed hours are lit. */
 @Composable

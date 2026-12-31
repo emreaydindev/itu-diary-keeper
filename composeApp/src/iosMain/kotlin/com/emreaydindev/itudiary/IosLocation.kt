@@ -101,8 +101,6 @@ class IosLocation(private val graph: () -> AppGraph) : LocationAccess {
                 identifier = building.code,
             )
             manager.startMonitoringForRegion(region)
-            // Already there? iOS reports only changes, so ask.
-            manager.requestStateForRegion(region)
         }
     }
 
@@ -113,7 +111,7 @@ class IosLocation(private val graph: () -> AppGraph) : LocationAccess {
     }
 
     private inner class Delegate : NSObject(), CLLocationManagerDelegateProtocol {
-        /** Called for every arrival and departure as well as for requestStateForRegion. */
+        /** Called for every arrival and departure, and in answer to requestStateForRegion. */
         override fun locationManager(manager: CLLocationManager, didDetermineState: CLRegionState, forRegion: CLRegion) {
             val building = forRegion.identifier
             val inside = didDetermineState == CLRegionState.CLRegionStateInside
@@ -124,6 +122,10 @@ class IosLocation(private val graph: () -> AppGraph) : LocationAccess {
                 for ((lecture, at) in questionsAt(building, state, Clock.System.now().inIstanbul())) reminders.ask(building, lecture, at)
             }
         }
+
+        /** Already there? iOS reports only changes, so ask once it is watching. */
+        override fun locationManager(manager: CLLocationManager, didStartMonitoringForRegion: CLRegion) =
+            manager.requestStateForRegion(didStartMonitoringForRegion)
 
         override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
             val location = didUpdateLocations.lastOrNull() as? CLLocation ?: return

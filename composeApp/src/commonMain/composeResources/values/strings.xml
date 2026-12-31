@@ -104,7 +104,9 @@
     <string name="downloading">Downloading</string>
     <string name="delete_folder_body">Deletes the folder and everything in it.</string>
     <string name="delete_note_body">This note will be deleted from this phone.</string>
-    <string name="items_count">%1$s items</string>
+    <string name="items_count">Items: %1$s</string>
+    <string name="percent">%1$s%</string>
+    <string name="decimal_point">.</string>
     <string name="cannot_open">No app on this phone can open this file</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_title">ITU account</string>

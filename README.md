@@ -17,7 +17,7 @@ English, following the phone.
 ## Setup
 
 You need JDK 17 or newer. For Android, also the Android SDK (platform 36), found through `ANDROID_HOME` or a
-`local.properties` file with `sdk.dir=...`. For iOS, a Mac with Xcode 16 or newer.
+`local.properties` file with `sdk.dir=...`. For iOS, a Mac with Xcode 26 or newer.
 
 Run the unit tests:
 
