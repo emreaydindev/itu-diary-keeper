@@ -49,3 +49,19 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build
+      - name: UI tests on the simulator
+        run: iosApp/ui-test.sh
+      - name: Screenshots
+        if: always()
+        run: |
+          # Also printed into the log, small, for reading where artifacts can't be downloaded.
+          cd iosApp/build/shots && mkdir small
+          for file in *.png; do
+            sips -s format jpeg -s formatOptions 55 -Z 900 "$file" --out "small/${file%.png}.jpg" > /dev/null
+            echo "SHOT ${file%.png}"; base64 -i "small/${file%.png}.jpg" | fold -w 4000; echo "END SHOT"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: iosApp/build/shots/*.png
