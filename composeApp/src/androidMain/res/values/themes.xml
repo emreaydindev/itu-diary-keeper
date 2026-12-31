@@ -1,0 +1,8 @@
+<resources>
+    <color name="black">#000000</color>
+    <color name="yellow">#F6B93B</color>
+    <style name="Theme.Diary" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:colorAccent">@color/yellow</item>
+    </style>
+</resources>

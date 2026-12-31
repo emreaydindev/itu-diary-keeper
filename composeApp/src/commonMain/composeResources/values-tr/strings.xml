@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ITU Diary Keeper</string>
+    <string name="tab_today">Bugün</string>
+    <string name="tab_program">Program</string>
+    <string name="tab_courses">Dersler</string>
+    <string name="tab_deadlines">Tarihler</string>
+    <string name="tab_notes">Notlar</string>
+    <string name="back">Geri</string>
+    <string name="close">Kapat</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="save">Kaydet</string>
+    <string name="delete">Sil</string>
+    <string name="add">Ekle</string>
+    <string name="ok">Tamam</string>
+    <string name="continue_action">Devam et</string>
+    <string name="settings">Ayarlar</string>
+    <string name="start_title">Programınla başla</string>
+    <string name="start_body">Ders programını Kepler'den aktar ya da derslerini CRN ile seç. İstersen ikisini de sonradan yapabilirsin.</string>
+    <string name="import_kepler">Kepler'den aktar</string>
+    <string name="pick_crn">CRN ile seç</string>
+    <string name="no_class_today">Bugün ders yok</string>
+    <string name="no_class_body">Yoklama girmene gerek yok. Sonraki derslerin Program sekmesinde.</string>
+    <string name="status_attended">Katıldım</string>
+    <string name="status_missed">Kaçırdım</string>
+    <string name="status_cancelled">İptal</string>
+    <string name="now_label">Şimdi</string>
+    <string name="not_logged_title">Henüz girilmedi</string>
+    <string name="coming_up">Yaklaşanlar</string>
+    <string name="online_or_no_room">Derslik belirtilmemiş</string>
+    <string name="hours_missed">%2$s saatin %1$s saati kaçırıldı</string>
+    <string name="hours_left">%1$s saat daha kaçırabilirsin</string>
+    <string name="limit_near">Sınıra yaklaştın: %1$s saat kaldı</string>
+    <string name="limit_over">Devamsızlık sınırını %1$s saat aştın</string>
+    <string name="absence_rate">Devamsızlık oranı</string>
+    <string name="absence_limit">Devamsızlık sınırı</string>
+    <string name="absence_limit_hint">Gerçek sınır için dersin izlencesine bak. Uygulama yalnızca uyarıları buna göre verir.</string>
+    <string name="use_default">Varsayılan</string>
+    <string name="history">Geçmiş</string>
+    <string name="history_empty">Girdiğin yoklamalar burada görünür.</string>
+    <string name="clear_record">Bu kaydı sil</string>
+    <string name="program_empty">Ders eklediğinde haftan burada görünür.</string>
+    <string name="no_fixed_time">Saati belirsiz</string>
+    <string name="courses_empty">Henüz ders yok</string>
+    <string name="past_courses">Geçmiş dersler</string>
+    <string name="crn">CRN %1$s</string>
+    <string name="remove_course">Dersi kaldır</string>
+    <string name="remove_course_body">Yoklama kayıtları ve konuları da silinir. Notların derssiz olarak kalır.</string>
+    <string name="attendance">Yoklama</string>
+    <string name="syllabus">Konular</string>
+    <string name="topics_progress">%1$s / %2$s konu çalışıldı</string>
+    <string name="topics_empty">Ninova'da bu dersin konuları yok. Her satıra bir konu yazarak ekleyebilirsin.</string>
+    <string name="add_topics">Konu ekle, her satıra bir tane</string>
+    <string name="week_number">%1$s. hafta</string>
+    <string name="crn_title">Ders seç</string>
+    <string name="crn_hint">CRN, ders kodu, adı ya da öğretim üyesi</string>
+    <string name="crn_loading">Bu dönemin dersleri yükleniyor</string>
+    <string name="crn_none">Eşleşen ders yok</string>
+    <string name="crn_source">Dersler ITU Helper'ın açık verisinden</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="in_program">Programda</string>
+    <string name="deadlines_empty">Yaklaşan tarih yok</string>
+    <string name="deadlines_empty_body">Sınav, quiz ya da ödev ekle. Finaller ve Ninova ödevleri giriş yapınca gelir.</string>
+    <string name="new_deadline">Yeni tarih</string>
+    <string name="edit_deadline">Tarih</string>
+    <string name="deadline_title">Ne için?</string>
+    <string name="type_final">Final</string>
+    <string name="type_exam">Sınav</string>
+    <string name="type_quiz">Quiz</string>
+    <string name="type_homework">Ödev</string>
+    <string name="course">Ders</string>
+    <string name="no_course">Ders yok</string>
+    <string name="date">Tarih</string>
+    <string name="time">Saat</string>
+    <string name="remind_me">Hatırlat</string>
+    <string name="remind_1h">1 saat önce</string>
+    <string name="remind_3h">3 saat önce</string>
+    <string name="remind_1d">1 gün önce</string>
+    <string name="remind_3d">3 gün önce</string>
+    <string name="remind_7d">1 hafta önce</string>
+    <string name="from_kepler">Kepler'den</string>
+    <string name="from_ninova">Ninova'dan</string>
+    <string name="mark_done">Tamamlandı yap</string>
+    <string name="mark_not_done">Tamamlanmadı yap</string>
+    <string name="past_deadlines">Biten ve geçmiş</string>
+    <string name="overdue">Süresi geçti</string>
+    <string name="in_days">%1$s gün sonra</string>
+    <string name="today">bugün</string>
+    <string name="tomorrow">yarın</string>
+    <string name="notes_general">Genel</string>
+    <string name="notes_search">Notlarda ve ders dosyalarında ara</string>
+    <string name="notes_none_found">Sonuç yok</string>
+    <string name="notes_empty">Bu klasör boş</string>
+    <string name="new_note">Yeni not</string>
+    <string name="new_folder">Yeni klasör</string>
+    <string name="folder_name">Klasör adı</string>
+    <string name="import_file">Dosya aktar</string>
+    <string name="note_title">Başlık</string>
+    <string name="note_body">Buraya yaz</string>
+    <string name="untitled">Başlıksız</string>
+    <string name="ninova_files">Ninova dosyaları</string>
+    <string name="not_downloaded">İndirmek için dokun</string>
+    <string name="downloaded">Bu telefonda</string>
+    <string name="downloading">İndiriliyor</string>
+    <string name="delete_folder_body">Klasörü ve içindeki her şeyi siler.</string>
+    <string name="delete_note_body">Bu not telefonundan silinecek.</string>
+    <string name="items_count">%1$s öğe</string>
+    <string name="cannot_open">Bu dosyayı açabilecek bir uygulama yok</string>
+    <string name="sign_in">Giriş yap</string>
+    <string name="sign_in_title">İTÜ hesabı</string>
+    <string name="sign_in_body">Şifren bu telefonun güvenli alanında saklanır ve yalnızca İTÜ'nün giriş sayfasına gönderilir.</string>
+    <string name="username">Kullanıcı adı</string>
+    <string name="password">Şifre</string>
+    <string name="signing_in">Giriş yapılıyor</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="sign_out_body">Şifreni bu telefondan siler. Dersler, yoklama ve notlar kalır.</string>
+    <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="sign_in_again">İTÜ kayıtlı şifreyi kabul etmedi. Yeniden giriş yap.</string>
+    <string name="sync_now">Şimdi eşitle</string>
+    <string name="syncing">İTÜ ile eşitleniyor</string>
+    <string name="last_sync">Son eşitleme %1$s</string>
+    <string name="sync_done">Eşitlendi</string>
+    <string name="sync_part_kepler">Ninova eşitlendi, Kepler eşitlenemedi: %1$s</string>
+    <string name="sync_part_ninova">Kepler eşitlendi, Ninova eşitlenemedi: %1$s</string>
+    <string name="choose_identity">Hangi öğrenci kaydı?</string>
+    <string name="error_password">İTÜ kullanıcı adını veya şifreyi kabul etmedi</string>
+    <string name="error_network">Sunucuya ulaşılamıyor. Bağlantını kontrol et.</string>
+    <string name="error_not_signed_in">Önce İTÜ hesabına giriş yap</string>
+    <string name="error_unexpected">İTÜ'nün sitesi uygulamanın anlamadığı bir yanıt verdi</string>
+    <string name="term">Dönem</string>
+    <string name="term_start">Dersler başlıyor</string>
+    <string name="term_end">Dersler bitiyor</string>
+    <string name="not_set">Belirlenmedi</string>
+    <string name="reminders">Hatırlatmalar</string>
+    <string name="morning_reminder">Sabah yoklama hatırlatması</string>
+    <string name="morning_reminder_body">Ders olan günlerde</string>
+    <string name="reminder_time">Hatırlatma saati</string>
+    <string name="notifications_off">Bu uygulamanın bildirimleri kapalı. Telefon ayarlarından açabilirsin.</string>
+    <string name="location_check_in">Konumla yoklama</string>
+    <string name="location_check_in_body">Dersin ortasına doğru, binasının yakınındaysan derste olup olmadığını sorar</string>
+    <string name="location_why_title">Neden sürekli konum izni?</string>
+    <string name="location_why_1">Uygulamanın, telefon cebindeyken dersin binasına yakın olup olmadığını bilmesi gerekir. Bunun için telefon senden konuma her zaman izin vermeni ister.</string>
+    <string name="location_why_2">Yalnızca kendi derslerinin binaları için kullanılır. Konumun bu telefonda kontrol edilir, saklanmaz ve hiçbir yere gönderilmez.</string>
+    <string name="location_why_3">Sen Evet'e dokunmadan hiçbir şey kaydedilmez. İstediğin zaman kapatabilirsin.</string>
+    <string name="location_denied">Konuma her zaman izin verilmediği için konumla yoklama kapalı</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="buildings">Bina konumları</string>
+    <string name="buildings_body">Hazır konumlar tahminidir. Doğru sonuç için binadayken konumunu buradan ayarla.</string>
+    <string name="building_approximate">Tahmini</string>
+    <string name="building_set">Sen ayarladın</string>
+    <string name="building_unknown">Konum yok</string>
+    <string name="use_position">Şu anki konumumu kullan</string>
+    <string name="reset_position">Tahmine dön</string>
+    <string name="position_failed">Yeterince kesin bir konum alınamadı. Pencere kenarında dene.</string>
+    <string name="position_saved">Konum kaydedildi</string>
+    <string name="about">Hakkında</string>
+    <string name="about_body">Resmî değildir, İstanbul Teknik Üniversitesi ile bağlantısı yoktur. İTÜ girişi, Kepler ve Ninova erişimi Ata Türkoğlu'nun itu-sdk projesine (MIT) dayanır. Ders verileri ITU Helper'dan. Yazı tipi: Manrope (OFL).</string>
+    <string name="notify_morning_title">Bugünün yoklamasını gir</string>
+    <string name="notify_morning_body">Bugünkü derslerin: %1$s</string>
+    <string name="notify_deadline_body">%1$s, %2$s</string>
+    <string name="notify_check_in">%1$s dersinde misin?</string>
+    <string name="notify_yes">Evet</string>
+    <string name="channel_attendance">Yoklama</string>
+    <string name="channel_deadlines">Tarihler</string>
+    <string-array name="weekdays">
+        <item>Pazartesi</item>
+        <item>Salı</item>
+        <item>Çarşamba</item>
+        <item>Perşembe</item>
+        <item>Cuma</item>
+        <item>Cumartesi</item>
+        <item>Pazar</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
+    <string-array name="months">
+        <item>Ocak</item>
+        <item>Şubat</item>
+        <item>Mart</item>
+        <item>Nisan</item>
+        <item>Mayıs</item>
+        <item>Haziran</item>
+        <item>Temmuz</item>
+        <item>Ağustos</item>
+        <item>Eylül</item>
+        <item>Ekim</item>
+        <item>Kasım</item>
+        <item>Aralık</item>
+    </string-array>
+</resources>

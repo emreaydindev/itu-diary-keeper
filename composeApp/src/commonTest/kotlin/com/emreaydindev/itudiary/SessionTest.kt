@@ -1,0 +1,157 @@
+package com.emreaydindev.itudiary
+
+import com.emreaydindev.itudiary.itu.ItuException
+import com.emreaydindev.itudiary.itu.auth.*
+import com.emreaydindev.itudiary.itu.kepler.KeplerClient
+import com.emreaydindev.itudiary.itu.ninova.NinovaClient
+import io.ktor.client.engine.mock.*
+import io.ktor.client.request.HttpRequestData
+import io.ktor.http.*
+import io.ktor.http.content.OutgoingContent
+import kotlin.test.*
+import kotlinx.coroutines.test.runTest
+
+/** Signing in against a stand-in for girisv3, Kepler and Ninova. */
+class SessionTest {
+    private class FakeItu(val password: String = "right", val identities: Boolean = false) {
+        val requests = mutableListOf<HttpRequestData>()
+        var keplerAlive = false
+        var ssoAlive = false
+        var rejectTokenOnce = false
+        val posts get() = requests.filter { it.method == HttpMethod.Post }
+
+        private val login = "https://girisv3.itu.edu.tr/Login.aspx?subSessionId=1&currentURL="
+
+        val engine = MockEngine { request ->
+            requests += request
+            val url = request.url
+            fun redirect(to: String, cookie: String? = null) = respond("", HttpStatusCode.Found, headers {
+                append(HttpHeaders.Location, to)
+                cookie?.let { append(HttpHeaders.SetCookie, "$it; path=/; secure; HttpOnly") }
+            })
+            fun html(body: String) = respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html; charset=utf-8"))
+            val cookies = request.headers[HttpHeaders.Cookie].orEmpty()
+            when {
+                url.host == "girisv3.itu.edu.tr" && request.method == HttpMethod.Post -> {
+                    val form = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString().parseUrlEncodedParameters()
+                    if (form["ctl00\$ContentPlaceHolder1\$tbPassword"] != password) html(LOGIN_PAGE.replace("%ERROR%", "Kullanıcı adı veya şifre hatalı"))
+                    else {
+                        assertEquals("abc+/=", form["__VIEWSTATE"])
+                        assertNull(form["remember"])
+                        ssoAlive = true
+                        redirect("http://obs.itu.edu.tr/back", "sso=1")
+                    }
+                }
+                url.host == "girisv3.itu.edu.tr" ->
+                    if (ssoAlive) redirect("https://ninova.itu.edu.tr/back") else html(LOGIN_PAGE.replace("%ERROR%", ""))
+                url.host == "obs.itu.edu.tr" -> when {
+                    url.encodedPath == "/back" -> if (identities) redirect("/login/SelectIdentity") else redirect("/ogrenci/", "obs=yes").also { keplerAlive = true }
+                    url.encodedPath == "/login/SelectIdentity" -> html(IDENTITY_PAGE)
+                    url.encodedPath == "/login/SetIdentity" -> { keplerAlive = true; redirect("/ogrenci/", "obs=${url.parameters["id"]}") }
+                    !keplerAlive -> redirect(login)
+                    "obs=" !in cookies -> error("Kepler's cookie was not sent back")
+                    url.encodedPath == "/ogrenci/" -> html("home")
+                    url.encodedPath == "/ogrenci/auth/jwt" -> html("\"a.b.c\"")
+                    request.headers[HttpHeaders.Authorization] != "Bearer a.b.c" -> respond("", HttpStatusCode.Unauthorized)
+                    rejectTokenOnce -> { rejectTokenOnce = false; respond("", HttpStatusCode.Unauthorized) }
+                    "DonemListesi" in url.encodedPath -> html(SEMESTERS)
+                    url.encodedPath.endsWith("/DersTakvimi/806") -> html(SCHEDULE)
+                    url.encodedPath.endsWith("/FinalTakvimi") && url.parameters["donemId"] == "806" -> html(FINALS)
+                    else -> respond("", HttpStatusCode.NotFound)
+                }
+                url.host == "ninova.itu.edu.tr" -> when {
+                    url.encodedPath == "/back" -> redirect("/kampus", "nin=1")
+                    "nin=1" !in cookies -> redirect(login)
+                    url.encodedPath == "/Kampus1" -> html(NINOVA_HOME)
+                    url.encodedPath.endsWith("DersDosyalari") && url.encodedQuery.isEmpty() -> html(NINOVA_FILES)
+                    url.encodedPath.endsWith("DersDosyalari") && url.encodedQuery == "g2" -> html(NINOVA_FILES.replace("klasor", "ikon-zip"))
+                    else -> html("page")
+                }
+                else -> error("Request left ITU: $url")
+            }
+        }
+
+        fun session(password: String = "right", studentNo: String? = null, onIdentity: (Identity) -> Unit = {}) =
+            ItuSession(ItuSession.client(engine), { Credentials("user", password, studentNo) }, { onIdentity(it) })
+    }
+
+    private fun OutgoingContent.ByteArrayContent.text() = bytes().decodeToString()
+
+    @Test fun signsInAndReadsKepler() = runTest {
+        val itu = FakeItu()
+        val kepler = KeplerClient(itu.session())
+        assertEquals(listOf("21345", "21400"), kepler.schedule().map { it.crn })
+        assertEquals(1, kepler.finals().size)
+        assertEquals(1, itu.posts.size)
+        assertTrue(itu.requests.all { it.url.protocol == URLProtocol.HTTPS }, "http:// redirects are upgraded")
+    }
+
+    @Test fun wrongPasswordIsPostedOnceWithItusMessage() = runTest {
+        val itu = FakeItu()
+        val error = assertFailsWith<ItuException.WrongCredentials> { KeplerClient(itu.session("wrong")).schedule() }
+        assertEquals("Kullanıcı adı veya şifre hatalı", error.detail)
+        assertEquals(1, itu.posts.size)
+    }
+
+    @Test fun noAccountMeansNoRequests() = runTest {
+        val itu = FakeItu()
+        assertFailsWith<ItuException.NotSignedIn> {
+            KeplerClient(ItuSession(ItuSession.client(itu.engine), { null })).schedule()
+        }
+        assertTrue(itu.requests.isEmpty())
+    }
+
+    @Test fun severalStudentRecordsNeedAChoice() = runTest {
+        val open = assertFailsWith<ItuException.IdentityChoiceRequired> {
+            KeplerClient(FakeItu(identities = true).session()).schedule()
+        }
+        assertEquals(2, open.identities.size)
+        var used: Identity? = null
+        val chosen = FakeItu(identities = true)
+        KeplerClient(chosen.session(studentNo = "150240111") { used = it }).schedule()
+        assertEquals("Bilgisayar Mühendisliği", used?.programme)
+        assertTrue(chosen.requests.any { it.headers[HttpHeaders.Cookie].orEmpty().contains("obs=2") })
+    }
+
+    @Test fun expiredTokenAndSessionAreRenewed() = runTest {
+        val itu = FakeItu()
+        val kepler = KeplerClient(itu.session())
+        kepler.schedule()
+        itu.rejectTokenOnce = true
+        kepler.schedule()
+        itu.keplerAlive = false
+        itu.ssoAlive = false
+        kepler.schedule()
+        assertEquals(2, itu.posts.size)
+    }
+
+    @Test fun secondSiteReusesTheSignIn() = runTest {
+        val itu = FakeItu()
+        val session = itu.session()
+        KeplerClient(session).schedule()
+        val ninova = NinovaClient(session)
+        assertEquals(3, ninova.courses().size)
+        assertEquals(1, itu.posts.size)
+        val files = ninova.files("/Sinif/100.200")
+        assertEquals(listOf("", "Slaytlar", "Slaytlar"), files.map { it.folder })
+        assertFailsWith<ItuException.Unexpected> { ninova.download("/Sinif/100.200/DersDosyalari?g9") }
+    }
+
+    @Test fun neverLeavesItu() {
+        assertFailsWith<ItuException.Unexpected> { secureItuUrl("https://itu.edu.tr.example.com/") }
+        assertFailsWith<ItuException.Unexpected> { secureItuUrl("https://example.com/") }
+        assertEquals("https://obs.itu.edu.tr/a?b=1", secureItuUrl("http://obs.itu.edu.tr/a?b=1"))
+    }
+
+    @Test fun passwordIsNotSentToAnotherItuHost() = runTest {
+        var posted = false
+        val engine = MockEngine { request ->
+            if (request.method == HttpMethod.Post) posted = true
+            if (request.url.host == "girisv3.itu.edu.tr") respond(LOGIN_PAGE.replace("./Login.aspx", "https://web.itu.edu.tr/x"))
+            else respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://girisv3.itu.edu.tr/Login.aspx"))
+        }
+        val session = ItuSession(ItuSession.client(engine), { Credentials("u", "p", null) })
+        assertFailsWith<ItuException.Unexpected> { session.signIn(KeplerClient.SITE) }
+        assertFalse(posted)
+    }
+}

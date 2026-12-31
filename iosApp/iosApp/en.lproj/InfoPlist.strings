@@ -1,0 +1,2 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "To ask if you are in class when you are near its building at class time. Your location stays on this phone.";
+"NSLocationWhenInUseUsageDescription" = "To ask if you are in class when you are near its building, and to set a building's position. Your location stays on this phone.";

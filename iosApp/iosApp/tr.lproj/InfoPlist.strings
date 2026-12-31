@@ -1,0 +1,2 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Ders saatinde binasının yakınındaysan derste olup olmadığını sormak için. Konumun bu telefonda kalır.";
+"NSLocationWhenInUseUsageDescription" = "Dersin binasının yakınındaysan derste olup olmadığını sormak ve bina konumlarını ayarlamak için. Konumun bu telefonda kalır.";
