@@ -17,8 +17,10 @@ import com.emreaydindev.itudiary.resources.cannot_open
 import com.emreaydindev.itudiary.resources.error_network
 import com.emreaydindev.itudiary.resources.error_not_signed_in
 import com.emreaydindev.itudiary.resources.error_password
+import com.emreaydindev.itudiary.resources.error_slow
 import com.emreaydindev.itudiary.resources.error_unexpected
 import com.emreaydindev.itudiary.resources.sync_done
+import com.emreaydindev.itudiary.resources.sync_no_finals
 import com.emreaydindev.itudiary.resources.sync_part_kepler
 import com.emreaydindev.itudiary.resources.sync_part_ninova
 import kotlin.coroutines.cancellation.CancellationException
@@ -102,7 +104,9 @@ class AppController(val graph: AppGraph, private val scope: CoroutineScope) {
 
     fun sync() = syncing { graph.sync.sync() }
 
-    fun signIn(username: String, password: String) = syncing { graph.sync.signIn(username, password) }
+    fun signIn(username: String, password: String) = syncing {
+        graph.sync.signIn(username, password) { stack.remove(Screen.SignIn) }
+    }
 
     fun chooseIdentity(identity: Identity) {
         identities = null
@@ -134,7 +138,7 @@ class AppController(val graph: AppGraph, private val scope: CoroutineScope) {
         val kepler = result.kepler
         val ninova = result.ninova
         message = when {
-            kepler == null && ninova == null -> getString(Res.string.sync_done)
+            kepler == null && ninova == null -> result.finals?.let { getString(Res.string.sync_no_finals, describe(it)) } ?: getString(Res.string.sync_done)
             kepler == null -> getString(Res.string.sync_part_ninova, describe(ninova!!))
             // Ninova is only tried, and so only succeeded, when Kepler failed for a reason of its own.
             ninova == null && kepler !is ItuException.WrongCredentials && kepler !is ItuException.NotSignedIn ->
@@ -147,7 +151,7 @@ class AppController(val graph: AppGraph, private val scope: CoroutineScope) {
     /** The reason is worth showing: it is what a bug report needs. */
     private suspend fun describe(error: ItuException): String {
         val text = getString(errorText(error))
-        return if (error is ItuException.Unexpected || error is ItuException.Network) "$text\n(${error.message})" else text
+        return if (error is ItuException.Unexpected || error is ItuException.Network || error is ItuException.Slow) "$text\n(${error.message})" else text
     }
 
     /** Opens a stored file in another app, or says that none can. */
@@ -178,6 +182,7 @@ class AppController(val graph: AppGraph, private val scope: CoroutineScope) {
 fun errorText(error: ItuException): StringResource = when (error) {
     is ItuException.WrongCredentials -> Res.string.error_password
     is ItuException.Network -> Res.string.error_network
+    is ItuException.Slow -> Res.string.error_slow
     is ItuException.NotSignedIn -> Res.string.error_not_signed_in
     is ItuException.IdentityChoiceRequired, is ItuException.Unexpected -> Res.string.error_unexpected
 }

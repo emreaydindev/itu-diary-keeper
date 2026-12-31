@@ -36,10 +36,10 @@ data class FinalExam(
 object KeplerParser {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    /** `DonemListesi`: the newest id is the semester in progress. */
-    fun currentSemester(body: String): Long =
-        root(body).list("ogrenciDonemListesi").mapNotNull { it.text("akademikDonemId").toLongOrNull() }.maxOrNull()
-            ?: throw ItuException.Unexpected("Kepler returned no semesters")
+    /** `DonemListesi`: the student's semesters, newest first. */
+    fun semesters(body: String): List<Long> =
+        root(body).list("ogrenciDonemListesi").mapNotNull { it.text("akademikDonemId").toLongOrNull() }.sortedDescending()
+            .ifEmpty { throw ItuException.Unexpected("Kepler returned no semesters") }
 
     /** `Takvim/DersTakvimi`: the weekly timetable. */
     fun schedule(body: String): List<ScheduledCourse> =

@@ -1,5 +1,7 @@
 package com.emreaydindev.itudiary
 
+import com.emreaydindev.itudiary.data.*
+import com.emreaydindev.itudiary.data.model.DeadlineType
 import com.emreaydindev.itudiary.itu.ItuException
 import com.emreaydindev.itudiary.itu.auth.*
 import com.emreaydindev.itudiary.itu.kepler.KeplerClient
@@ -9,7 +11,11 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.*
 import io.ktor.http.content.OutgoingContent
 import kotlin.test.*
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
 /** Signing in against a stand-in for girisv3, Kepler and Ninova. */
 class SessionTest {
@@ -18,6 +24,7 @@ class SessionTest {
         var keplerAlive = false
         var ssoAlive = false
         var rejectTokenOnce = false
+        var finalsHang = false
         val posts get() = requests.filter { it.method == HttpMethod.Post }
 
         private val login = "https://girisv3.itu.edu.tr/Login.aspx?subSessionId=1&currentURL=https%3a%2f%2fobs.itu.edu.tr%2fback"
@@ -62,6 +69,9 @@ class SessionTest {
                     rejectTokenOnce -> { rejectTokenOnce = false; respond("", HttpStatusCode.Unauthorized) }
                     "DonemListesi" in url.encodedPath -> html(SEMESTERS)
                     url.encodedPath.endsWith("/DersTakvimi/806") -> html(SCHEDULE)
+                    // Next semester is listed already, without classes.
+                    url.encodedPath.endsWith("/DersTakvimi/817") -> html("""{"kayitSinifResultList":[]}""")
+                    finalsHang && url.encodedPath.endsWith("/FinalTakvimi") -> awaitCancellation()
                     url.encodedPath.endsWith("/FinalTakvimi") && url.parameters["donemId"] == "806" -> html(FINALS)
                     else -> respond("", HttpStatusCode.NotFound)
                 }
@@ -90,6 +100,43 @@ class SessionTest {
         assertEquals(1, kepler.finals().size)
         assertEquals(1, itu.posts.size)
         assertTrue(itu.requests.all { it.url.protocol == URLProtocol.HTTPS }, "http:// redirects are upgraded")
+    }
+
+    @Test fun hangingFinalsCostNothingElse() = runTest { withContext(Dispatchers.Default) { // Real time: the limit must not race the test clock.
+        val itu = FakeItu().apply { finalsHang = true }
+        val platform = MemoryFiles()
+        val repository = AppRepository(platform)
+        val secrets = object : SecretStore {
+            val kept = mutableMapOf<String, String?>()
+            override fun get(key: String) = kept[key]
+            override fun set(key: String, value: String?) { kept[key] = value }
+        }
+        val documents = object : DocumentAccess {
+            override suspend fun pick() = null
+            override fun open(path: String) = false
+            override suspend fun pdfText(path: String) = null
+        }
+        val sync = SyncService(repository, secrets, Library(repository, platform, documents), itu.engine, 500.milliseconds)
+        var told = 0
+        val result = sync.signIn("user", "right") {
+            told = repository.state.value.courses.size
+        }
+        assertEquals(2, told, "the program is in before the rest finishes")
+        assertNull(result.error, "$result")
+        assertIs<ItuException.Slow>(result.finals)
+        val state = repository.state.value
+        assertNotNull(state.settings.lastSync)
+        assertTrue(state.ninovaFiles.isNotEmpty())
+        itu.finalsHang = false
+        assertNull(sync.sync().finals)
+        assertTrue(repository.state.value.deadlines.any { it.type == DeadlineType.FINAL })
+    } }
+
+    private class MemoryFiles : FileStore {
+        val kept = mutableMapOf<String, ByteArray>()
+        override suspend fun read(path: String) = kept[path]
+        override suspend fun write(path: String, bytes: ByteArray) { kept[path] = bytes }
+        override suspend fun delete(path: String) { kept.remove(path) }
     }
 
     @Test fun wrongPasswordIsPostedOnceWithItusMessage() = runTest {

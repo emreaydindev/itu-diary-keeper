@@ -122,12 +122,14 @@
     <string name="syncing">İTÜ ile eşitleniyor</string>
     <string name="last_sync">Son eşitleme %1$s</string>
     <string name="sync_done">Eşitlendi</string>
+    <string name="sync_no_finals">Eşitlendi, final sınavları hariç: %1$s</string>
     <string name="sync_part_kepler">Ninova eşitlendi, Kepler eşitlenemedi: %1$s</string>
     <string name="sync_part_ninova">Kepler eşitlendi, Ninova eşitlenemedi: %1$s</string>
     <string name="choose_identity">Hangi öğrenci kaydı?</string>
     <string name="error_password">İTÜ kullanıcı adını veya şifreyi kabul etmedi</string>
     <string name="error_network">Sunucuya ulaşılamıyor. Bağlantını kontrol et.</string>
     <string name="error_not_signed_in">Önce İTÜ hesabına giriş yap</string>
+    <string name="error_slow">İTÜ'nün sunucusu çok geç yanıt verdi. Daha sonra tekrar dene.</string>
     <string name="error_unexpected">İTÜ'nün sitesi uygulamanın anlamadığı bir yanıt verdi</string>
     <string name="term">Dönem</string>
     <string name="term_start">Dersler başlıyor</string>

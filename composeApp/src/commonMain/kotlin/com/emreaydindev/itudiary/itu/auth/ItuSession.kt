@@ -169,7 +169,8 @@ class ItuSession(
         } catch (e: ItuException) {
             throw e
         } catch (e: Exception) {
-            throw ItuException.Network(e, url.substringBefore('?').substringAfter("://"))
+            val at = url.substringBefore('?').substringAfter("://")
+            throw if (e is SocketTimeoutException || e is HttpRequestTimeoutException) ItuException.Slow(at) else ItuException.Network(e, at)
         }
         throw ItuException.Unexpected("Too many redirects at ${url.substringBefore('?')}")
     }

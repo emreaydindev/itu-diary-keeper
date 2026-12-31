@@ -122,12 +122,14 @@
     <string name="syncing">Syncing with ITU</string>
     <string name="last_sync">Last synced %1$s</string>
     <string name="sync_done">Synced</string>
+    <string name="sync_no_finals">Synced, except final exams: %1$s</string>
     <string name="sync_part_kepler">Ninova synced, Kepler didn't: %1$s</string>
     <string name="sync_part_ninova">Kepler synced, Ninova didn't: %1$s</string>
     <string name="choose_identity">Which student record?</string>
     <string name="error_password">ITU didn't accept the username or password</string>
     <string name="error_network">Can't reach the server. Check your connection.</string>
     <string name="error_not_signed_in">Sign in to your ITU account first</string>
+    <string name="error_slow">ITU's server took too long to answer. Try again later.</string>
     <string name="error_unexpected">ITU's site answered in a way the app doesn't understand</string>
     <string name="term">Term</string>
     <string name="term_start">Classes start</string>

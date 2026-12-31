@@ -19,6 +19,9 @@ sealed class ItuException(message: String, cause: Throwable? = null) : Exception
         cause,
     )
 
+    /** [at] took too long to answer. */
+    class Slow(at: String) : ItuException(at)
+
     /** ITU answered with something this app doesn't understand. */
     class Unexpected(message: String) : ItuException(message)
 }

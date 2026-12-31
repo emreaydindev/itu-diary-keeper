@@ -9,7 +9,8 @@ import com.emreaydindev.itudiary.data.model.CourseSource
 
 const val SEMESTERS = """{"ogrenciDonemListesi":[
   {"akademikDonemId":795,"akademikDonemAdi":"2025-2026 Bahar","sonAkademikDurumDonemId":true},
-  {"akademikDonemId":806,"akademikDonemAdi":"2026-2027 Güz","sonAkademikDurumDonemId":false}],"statusCode":0}"""
+  {"akademikDonemId":806,"akademikDonemAdi":"2026-2027 Güz","sonAkademikDurumDonemId":false},
+  {"akademikDonemId":817,"akademikDonemAdi":"2026-2027 Bahar","sonAkademikDurumDonemId":false}],"statusCode":0}"""
 
 const val SCHEDULE = """{"kayitSinifResultList":[
   {"crn":"21345","dersKodu":"BLG 223E","dersAdiTR":"Veri Yapıları","dersAdiEN":"Data Structures",

@@ -119,13 +119,16 @@ fun AppState.withNinovaTopics(courseId: String, listed: List<NinovaTopic>): AppS
     return copy(topics = topics.filter { it.courseId != courseId } + imported + own)
 }
 
+/** A class that Ninova has closed lists nothing; what was found before stays, as does anything already downloaded. */
 fun AppState.withNinovaFiles(courseId: String, listed: List<NinovaListedFile>): AppState {
+    if (listed.isEmpty()) return this
     val old = ninovaFiles.associateBy { it.url }
     val updated = listed.distinctBy { it.entry.url }.map { (entry, folder) ->
         val kept = old[entry.url]?.takeIf { it.date == entry.date }
         NinovaFile(entry.url, courseId, entry.name, folder, entry.size, entry.date, kept?.filePath, kept?.textPath)
     }
-    return copy(ninovaFiles = ninovaFiles.filter { it.courseId != courseId } + updated)
+    val urls = updated.map { it.url }.toSet()
+    return copy(ninovaFiles = ninovaFiles.filter { it.url !in urls && (it.courseId != courseId || it.filePath != null) } + updated)
 }
 
 private fun AppState.courseFor(crn: String, code: String): Course? =

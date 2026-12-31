@@ -47,7 +47,7 @@ class ParserTest {
     }
 
     @Test fun keplerSemesterAndErrors() {
-        assertEquals(806, KeplerParser.currentSemester(SEMESTERS))
+        assertEquals(listOf(817L, 806L, 795L), KeplerParser.semesters(SEMESTERS))
         assertFailsWith<ItuException.Unexpected> { KeplerParser.schedule("<html>503</html>") }
     }
 

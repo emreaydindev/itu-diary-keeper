@@ -4,6 +4,8 @@ import com.emreaydindev.itudiary.data.*
 import com.emreaydindev.itudiary.data.model.*
 import com.emreaydindev.itudiary.itu.catalog.CatalogParser
 import com.emreaydindev.itudiary.itu.kepler.KeplerParser
+import com.emreaydindev.itudiary.itu.ninova.NinovaEntry
+import com.emreaydindev.itudiary.itu.ninova.NinovaListedFile
 import com.emreaydindev.itudiary.itu.ninova.NinovaParser
 import kotlin.test.*
 import kotlin.time.Instant
@@ -13,6 +15,14 @@ import kotlinx.datetime.LocalDate
 class ImportsAndSearchTest {
     private val schedule = KeplerParser.schedule(SCHEDULE)
     private val imported = AppState().withKeplerSchedule(schedule)
+
+    @Test fun filesOfAClassNinovaClosedStay() {
+        fun entry(url: String) = NinovaListedFile(NinovaEntry(url, url, "", "", isFolder = false), "")
+        val before = AppState(ninovaFiles = listOf(NinovaFile("a", "c", "a", filePath = "x"), NinovaFile("b", "c", "b"), NinovaFile("z", "other", "z")))
+        assertEquals(before, before.withNinovaFiles("c", emptyList()))
+        // Gone from the list: only the downloaded one is worth keeping.
+        assertEquals(setOf("a", "z", "new"), before.withNinovaFiles("c", listOf(entry("new"))).ninovaFiles.map { it.url }.toSet())
+    }
 
     @Test fun keplerImportSetsCoursesAndTerm() {
         assertEquals(listOf("BLG 223E", "BIT 1"), imported.courses.map { it.code })

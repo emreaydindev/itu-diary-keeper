@@ -9,13 +9,24 @@ import io.ktor.http.HttpHeaders
 class KeplerClient(private val session: ItuSession) {
     private var token: String? = null
 
-    suspend fun schedule(): List<ScheduledCourse> =
-        KeplerParser.schedule(api("/api/ogrenci/Takvim/DersTakvimi/${semester()}"))
+    private var semester: Long? = null
 
-    suspend fun finals(): List<FinalExam> =
-        KeplerParser.finals(api("/api/ogrenci/Takvim/FinalTakvimi?donemId=${semester()}"))
+    /** The latest semester's timetable. ITU may list the next semester before it has any classes, so empty ones are skipped. */
+    suspend fun schedule(): List<ScheduledCourse> {
+        val semesters = KeplerParser.semesters(api("/api/ogrenci/DonemListesi/"))
+        for (id in semesters.take(3)) {
+            val found = KeplerParser.schedule(api("/api/ogrenci/Takvim/DersTakvimi/$id"))
+            semester = id
+            if (found.isNotEmpty()) return found
+        }
+        throw ItuException.Unexpected("Kepler lists no classes for your last semesters")
+    }
 
-    private suspend fun semester(): Long = KeplerParser.currentSemester(api("/api/ogrenci/DonemListesi/"))
+    /** Final exams of the semester [schedule] found. */
+    suspend fun finals(): List<FinalExam> {
+        val id = semester ?: KeplerParser.semesters(api("/api/ogrenci/DonemListesi/")).first()
+        return KeplerParser.finals(api("/api/ogrenci/Takvim/FinalTakvimi?donemId=$id"))
+    }
 
     private suspend fun api(path: String): String {
         repeat(2) { attempt ->
