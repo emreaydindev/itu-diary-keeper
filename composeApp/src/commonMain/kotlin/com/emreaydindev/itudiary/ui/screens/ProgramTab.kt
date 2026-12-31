@@ -3,18 +3,19 @@ package com.emreaydindev.itudiary.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
-import kotlinx.datetime.isoDayNumber
-import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.emreaydindev.itudiary.data.*
 import com.emreaydindev.itudiary.data.model.*
@@ -23,6 +24,7 @@ import com.emreaydindev.itudiary.ui.components.*
 import com.emreaydindev.itudiary.ui.navigation.*
 import com.emreaydindev.itudiary.ui.theme.Icons
 import com.emreaydindev.itudiary.ui.theme.Ink
+import kotlinx.datetime.isoDayNumber
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -106,11 +108,17 @@ private fun WeekGrid(slots: List<Pair<Course, ClassSession>>, onOpen: (Course) -
                         .clip(shape).background(Ink.Black).background(Ink.GlassFill).border(1.dp, Ink.GlassEdge, shape)
                         .clickable { onOpen(course) }.padding(horizontal = 6.dp, vertical = 6.dp),
                 ) {
-                    Text(course.code, style = MaterialTheme.typography.labelMedium, color = Ink.Text, maxLines = 2)
-                    Text(
-                        listOf(session.building, session.room).filter { it.isNotEmpty() }.joinToString(" "),
-                        style = MaterialTheme.typography.labelSmall, color = Ink.Soft, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
+                    val place = listOf(session.building, session.room).filter { it.isNotEmpty() }.joinToString(" ")
+                    if (rivals.size == 1) {
+                        Text(course.code, style = MaterialTheme.typography.labelMedium, color = Ink.Text, maxLines = 2)
+                        Text(place, style = MaterialTheme.typography.labelSmall, color = Ink.Soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        // Too narrow for a course code, so the text runs down the block.
+                        Text(
+                            "${course.code}  $place", Modifier.sideways(),
+                            style = MaterialTheme.typography.labelMedium, color = Ink.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             val minute = now.time.minuteOfDay()
@@ -119,5 +127,13 @@ private fun WeekGrid(slots: List<Pair<Course, ClassSession>>, onOpen: (Course) -
                 Box(Modifier.offset(RAIL + column * (today - 1), top(minute)).width(column).height(2.dp).background(Ink.Yellow))
             }
         }
+    }
+}
+
+/** Turns the content a quarter clockwise, measured against the height it runs along. */
+private fun Modifier.sideways(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints(maxWidth = constraints.maxHeight))
+    layout(placeable.height, placeable.width) {
+        placeable.placeWithLayer((placeable.height - placeable.width) / 2, (placeable.width - placeable.height) / 2) { rotationZ = 90f }
     }
 }
