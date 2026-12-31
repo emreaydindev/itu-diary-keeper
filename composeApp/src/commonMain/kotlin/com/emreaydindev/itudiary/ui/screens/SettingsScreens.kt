@@ -39,7 +39,7 @@ fun SignInScreen(app: AppController, state: AppState) {
     fun submit() {
         if (ready) app.signIn(username.trim(), password)
     }
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize()) {
         ScreenBar(stringResource(Res.string.sign_in_title), app::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(Res.string.sign_in_body), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyLarge, color = Ink.Soft)

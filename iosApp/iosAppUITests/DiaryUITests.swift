@@ -26,6 +26,8 @@ final class DiaryUITests: XCTestCase {
         // Import from Kepler leads to the sign-in screen. Nothing is sent to ITU.
         tap("Import from Kepler")
         XCTAssertTrue(find("ITU account").waitForExistence(timeout: 10))
+        write("someone", into: "Username")
+        XCTAssertTrue(find("Password").isHittable, "the keyboard hides the form")
         shot("sign-in")
         tap("Back")
 
@@ -87,10 +89,9 @@ final class DiaryUITests: XCTestCase {
         launch("en")
         tap("Settings")
         XCTAssertTrue(find("ITU account").waitForExistence(timeout: 10))
-        let toggle = find("Location check-in")
-        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
         shot("settings")
-        app.switches.element(boundBy: app.switches.count - 1).tap()
+        app.swipeUp()
+        app.switches["Location check-in"].tap()
         XCTAssertTrue(find("Why location all the time?").waitForExistence(timeout: 10))
         shot("location-explanation")
         tap("Continue")

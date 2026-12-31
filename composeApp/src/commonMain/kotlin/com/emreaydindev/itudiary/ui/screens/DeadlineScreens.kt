@@ -121,7 +121,7 @@ fun DeadlineScreen(app: AppController, state: AppState, target: Screen.DeadlineE
     var pickingTime by remember { mutableStateOf(false) }
     // ITU owns the title, date and course of what it sent; a sync would undo edits to them.
     val own = draft.source == DeadlineSource.USER
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize()) {
         ScreenBar(stringResource(if (stored == null) Res.string.new_deadline else Res.string.edit_deadline), app::back) {
             if (stored != null && own) IconAction(Icons.Trash, stringResource(Res.string.delete), {
                 app.update { s -> s.copy(deadlines = s.deadlines.filter { it.id != stored.id }) }

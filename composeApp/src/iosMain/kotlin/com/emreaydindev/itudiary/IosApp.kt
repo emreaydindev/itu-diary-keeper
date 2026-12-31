@@ -1,5 +1,6 @@
 package com.emreaydindev.itudiary
 
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import com.emreaydindev.itudiary.data.AppGraph
 import com.emreaydindev.itudiary.data.Platform
@@ -27,4 +28,7 @@ fun startApp() {
     (graph.platform.reminders as IosReminders).listen()
 }
 
-fun mainViewController(): UIViewController = ComposeUIViewController { App(graph) }
+fun mainViewController(): UIViewController = ComposeUIViewController(
+    // App already makes room for the keyboard; by default iOS would also push the whole screen up.
+    configure = { onFocusBehavior = OnFocusBehavior.DoNothing },
+) { App(graph) }

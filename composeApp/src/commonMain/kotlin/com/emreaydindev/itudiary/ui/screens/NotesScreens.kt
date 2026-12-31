@@ -244,7 +244,7 @@ fun NoteScreen(app: AppController, state: AppState, id: String) {
     // A note left empty was only ever a tap on "New note".
     val leave by rememberUpdatedState { if (title.isBlank() && body.isBlank()) app.run { app.graph.library.deleteNote(id) } else save() }
     DisposableEffect(Unit) { onDispose { leave() } }
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize()) {
         ScreenBar(state.course(stored.courseId)?.code ?: stringResource(Res.string.notes_general), app::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 8.dp)) {
             PlainField(title, { title = it }, stringResource(Res.string.note_title), MaterialTheme.typography.headlineMedium)

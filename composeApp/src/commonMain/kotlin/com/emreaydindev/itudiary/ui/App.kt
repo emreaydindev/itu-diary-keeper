@@ -106,6 +106,7 @@ fun App(graph: AppGraph) {
         SystemBack(app.canGoBack, app::back)
         Box(Modifier.fillMaxSize().background(Ink.Black), contentAlignment = Alignment.TopCenter) {
             if (!ready) return@Box
+            // This makes room for the keyboard too; a screen adding its own imePadding would get it twice on iOS.
             Box(Modifier.widthIn(max = 720.dp).fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 val screen = app.screen
                 Crossfade(screen ?: app.tab) { target ->
