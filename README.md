@@ -76,14 +76,15 @@ the phone (downloaded, or imported). Scanned PDFs have no text to search.
 
 ## Not tested
 
-No real ITU account was used in building this. These parts are tested only against made-up pages and responses,
-written from the itu-sdk documentation:
+Signing in through girisv3 and importing Ninova homework have worked for one student on Android. The rest of the ITU
+import is tested only against made-up pages and responses, written from the itu-sdk documentation:
 
-- Signing in through girisv3, including accounts with several student records.
-- Kepler's schedule and final exams. The documentation lists field names but no sample values, so date and time formats are read leniently.
-- Ninova's course list, homework, files and downloads. The folder icon's name is a guess carried over from itu-sdk.
+- Accounts with several student records.
+- Kepler's schedule and final exams. The documentation lists field names but no sample values, so date and time formats are read leniently. Kepler's final exam page has been seen not answering at all, so it gets 25 seconds and the rest is imported without it.
+- Ninova's course files and downloads. The folder icon's name is a guess carried over from itu-sdk.
 - Ninova syllabus topics. itu-sdk doesn't cover them; the app looks for a table with week and topic columns on the class information page.
 
+`iosApp/ui-test.sh` drives the iOS app on a simulator, including location check-in with a simulated position. It needs a Mac with Xcode.
 Location check-in and background notifications have not been tried on real phones. ITU can change its pages at any
 time, which may break importing; everything entered by hand keeps working.
 

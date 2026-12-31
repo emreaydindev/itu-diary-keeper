@@ -67,6 +67,15 @@ recorded arrival
 
 run testTurkish
 
+# A crash at launch can be rare, so start the app many times.
+for i in $(seq 40); do
+  xcrun simctl launch --terminate-running-process "$phone" $APP > /dev/null || { echo "launch $i failed"; failed=1; }
+  sleep 2
+  xcrun simctl spawn "$phone" launchctl list | grep "$APP" > /dev/null || { echo "launch $i: the app is gone"; failed=1; }
+done
+echo "40 launches done"
+sleep 15 # Crash reports are written a little later.
+
 # What made the app crash, if anything did.
 for report in ~/Library/Logs/DiagnosticReports/ITU*.ips; do
   [ -f "$report" ] || continue
@@ -76,6 +85,8 @@ import json, sys
 text = open(sys.argv[1]).read()
 body = json.loads(text[text.index("\n"):])
 print("CRASH", sys.argv[1].split("/")[-1], body.get("exception"), body.get("asi"))
+print("CRASH launched", body.get("procLaunch"), "crashed", body.get("captureTime"))
+print("CRASH main thread:", [f.get("symbol") for f in body["threads"][0]["frames"][:25]])
 thread = body["threads"][body.get("faultingThread", 0)]
 for frame in (body.get("lastExceptionBacktrace") or thread["frames"])[:30]:
     print("CRASH   ", body["usedImages"][frame["imageIndex"]].get("name"), frame.get("symbol"))

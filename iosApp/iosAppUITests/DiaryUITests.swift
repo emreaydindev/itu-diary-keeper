@@ -96,6 +96,7 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(find("Why location all the time?").waitForExistence(timeout: 10))
         shot("location-explanation")
         tap("Continue")
+        allow("Allow", optional: true) // Notifications, if no test before this one was asked.
         allow("Allow While Using App")
         allow("Change to Always Allow", optional: true)
         XCTAssertTrue(find("Building positions").waitForExistence(timeout: 30), "check-in stayed off")

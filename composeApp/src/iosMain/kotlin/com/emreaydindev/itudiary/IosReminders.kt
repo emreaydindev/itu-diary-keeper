@@ -19,10 +19,8 @@ import kotlin.time.Clock
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import org.jetbrains.compose.resources.getString
@@ -62,7 +60,9 @@ private const val MAX_REMINDERS = 54
 
 class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
-    private val scope = CoroutineScope(Dispatchers.Default)
+    // Main, not Default: building the notification action on a background thread crashed some launches,
+    // and iOS wants the answer to a tapped notification on the main thread.
+    private val scope = CoroutineScope(Dispatchers.Main)
     private val delegate = Delegate()
 
     /** Receives taps on the Yes button, also when iOS starts the app just for that. */
@@ -165,8 +165,7 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
                 try {
                     graph().repository.update { it.confirmLecture(lecture) }
                 } finally {
-                    // iOS crashes the app if this is called from any other thread.
-                    withContext(NonCancellable + Dispatchers.Main) { withCompletionHandler() }
+                    withCompletionHandler()
                 }
             }
         }
