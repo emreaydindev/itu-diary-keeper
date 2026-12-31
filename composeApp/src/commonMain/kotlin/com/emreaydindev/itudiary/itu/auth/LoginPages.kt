@@ -3,9 +3,7 @@ package com.emreaydindev.itudiary.itu.auth
 import com.emreaydindev.itudiary.data.fold
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
-import io.ktor.http.URLBuilder
 import io.ktor.http.Url
-import io.ktor.http.takeFrom
 
 // Reading ITU's login pages. Ported from AtaTrkgl/itu-sdk (MIT), src/itu_sdk/session.py.
 
@@ -92,4 +90,41 @@ private fun formFields(form: Element): Map<String, String> = form.select("input[
     .filter { it.attr("type").lowercase() !in setOf("submit", "button", "image", "checkbox", "radio") }
     .associate { it.attr("name") to it.attr("value") }
 
-fun resolveUrl(base: String, reference: String): String = URLBuilder(base).takeFrom(reference).buildString()
+private val SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")
+
+/**
+ * The address a link on [base] leads to, as browsers resolve it (RFC 3986, section 5.2).
+ * Ktor's `URLBuilder.takeFrom` is no use here: it keeps the page's own query and adds the link's to it.
+ */
+fun resolveUrl(base: String, reference: String): String {
+    val link = reference.trim().substringBefore('#')
+    val page = base.substringBefore('#')
+    val origin = page.substringBefore('?').let { it.substring(0, it.indexOf('/', it.indexOf("://") + 3).let { end -> if (end < 0) it.length else end }) }
+    val pagePath = page.substringBefore('?').removePrefix(origin).ifEmpty { "/" }
+    return when {
+        link.isEmpty() -> page
+        SCHEME.containsMatchIn(link) -> link
+        link.startsWith("//") -> origin.substringBefore("//") + link
+        link.startsWith("?") -> origin + pagePath + link
+        else -> {
+            val path = link.substringBefore('?')
+            val full = if (path.startsWith("/")) path else pagePath.substringBeforeLast('/') + "/" + path
+            origin + withoutDots(full) + link.substring(path.length)
+        }
+    }
+}
+
+/** Works out "." and ".." in an absolute path. */
+private fun withoutDots(path: String): String {
+    val kept = mutableListOf<String>()
+    val parts = path.split('/').drop(1)
+    parts.forEachIndexed { index, part ->
+        when (part) {
+            "." -> Unit
+            ".." -> kept.removeLastOrNull()
+            else -> kept += part
+        }
+        if (index == parts.lastIndex && (part == "." || part == "..")) kept += ""
+    }
+    return "/" + kept.joinToString("/")
+}

@@ -20,11 +20,14 @@ class SessionTest {
         var rejectTokenOnce = false
         val posts get() = requests.filter { it.method == HttpMethod.Post }
 
-        private val login = "https://girisv3.itu.edu.tr/Login.aspx?subSessionId=1&currentURL="
+        private val login = "https://girisv3.itu.edu.tr/Login.aspx?subSessionId=1&currentURL=https%3a%2f%2fobs.itu.edu.tr%2fback"
 
         val engine = MockEngine { request ->
             requests += request
             val url = request.url
+            // ITU mixes up a repeated parameter, and one page's parameters don't belong on the next.
+            url.parameters.names().forEach { assertTrue(url.parameters.getAll(it)!!.size <= 1, "repeated $it in $url") }
+            if (url.host != "girisv3.itu.edu.tr") assertNull(url.parameters["subSessionId"], "leftover in $url")
             fun redirect(to: String, cookie: String? = null) = respond("", HttpStatusCode.Found, headers {
                 append(HttpHeaders.Location, to)
                 cookie?.let { append(HttpHeaders.SetCookie, "$it; path=/; secure; HttpOnly") }
@@ -33,11 +36,14 @@ class SessionTest {
             val cookies = request.headers[HttpHeaders.Cookie].orEmpty()
             when {
                 url.host == "girisv3.itu.edu.tr" && request.method == HttpMethod.Post -> {
-                    val form = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString().parseUrlEncodedParameters()
+                    val form = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString().replace("+", "%20").parseUrlEncodedParameters()
                     if (form["ctl00\$ContentPlaceHolder1\$tbPassword"] != password) html(LOGIN_PAGE.replace("%ERROR%", "Kullanıcı adı veya şifre hatalı"))
                     else {
                         assertEquals("abc+/=", form["__VIEWSTATE"])
                         assertNull(form["remember"])
+                        assertEquals("Öğrenci", form["ctl00\$ContentPlaceHolder1\$hfAppName"])
+                        assertEquals("Giriş / Login", form["ctl00\$ContentPlaceHolder1\$btnLogin"])
+                        assertEquals("1", url.parameters["subSessionId"])
                         ssoAlive = true
                         redirect("http://obs.itu.edu.tr/back", "sso=1")
                     }
@@ -137,6 +143,22 @@ class SessionTest {
         assertFailsWith<ItuException.Unexpected> { ninova.download("/Sinif/100.200/DersDosyalari?g9") }
     }
 
+    @Test fun linksResolveAsInABrowser() {
+        val page = "https://girisv3.itu.edu.tr/a/Login.aspx?subSessionId=1&currentURL=https%3a%2f%2fobs.itu.edu.tr%2f"
+        fun check(link: String, expected: String) = assertEquals(expected, resolveUrl(page, link), link)
+        check("./Login.aspx?subSessionId=1&currentURL=https%3a%2f%2fobs.itu.edu.tr%2f", page)
+        check("/kampus", "https://girisv3.itu.edu.tr/kampus")
+        check("../x?y=../z", "https://girisv3.itu.edu.tr/x?y=../z")
+        check("b/c", "https://girisv3.itu.edu.tr/a/b/c")
+        check("..", "https://girisv3.itu.edu.tr/")
+        check("?g2", "https://girisv3.itu.edu.tr/a/Login.aspx?g2")
+        check("https://obs.itu.edu.tr/ogrenci/", "https://obs.itu.edu.tr/ogrenci/")
+        check("//obs.itu.edu.tr/q", "https://obs.itu.edu.tr/q")
+        check("", page)
+        check("#top", page)
+        assertEquals("https://obs.itu.edu.tr/x", resolveUrl("https://obs.itu.edu.tr", "x"))
+    }
+
     @Test fun neverLeavesItu() {
         assertFailsWith<ItuException.Unexpected> { secureItuUrl("https://itu.edu.tr.example.com/") }
         assertFailsWith<ItuException.Unexpected> { secureItuUrl("https://example.com/") }
@@ -147,7 +169,7 @@ class SessionTest {
         var posted = false
         val engine = MockEngine { request ->
             if (request.method == HttpMethod.Post) posted = true
-            if (request.url.host == "girisv3.itu.edu.tr") respond(LOGIN_PAGE.replace("./Login.aspx", "https://web.itu.edu.tr/x"))
+            if (request.url.host == "girisv3.itu.edu.tr") respond(LOGIN_PAGE.replace("./Login.aspx", "https://web.itu.edu.tr/x").also { assertTrue("web.itu.edu.tr" in it) })
             else respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://girisv3.itu.edu.tr/Login.aspx"))
         }
         val session = ItuSession(ItuSession.client(engine), { Credentials("u", "p", null) })

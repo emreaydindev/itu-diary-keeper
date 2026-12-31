@@ -144,7 +144,11 @@ class AppController(val graph: AppGraph, private val scope: CoroutineScope) {
         if (result.error == null || result.error !is ItuException.WrongCredentials) stack.remove(Screen.SignIn)
     }
 
-    private suspend fun describe(error: ItuException): String = getString(errorText(error))
+    /** Where ITU's site did something unexpected is worth showing: it is what a bug report needs. */
+    private suspend fun describe(error: ItuException): String {
+        val text = getString(errorText(error))
+        return if (error is ItuException.Unexpected) "$text\n(${error.message})" else text
+    }
 
     /** Opens a stored file in another app, or says that none can. */
     fun openFile(path: String) {

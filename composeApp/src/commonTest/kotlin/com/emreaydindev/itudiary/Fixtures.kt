@@ -51,13 +51,20 @@ const val NINOVA_FILES = """<html><body><div class="orta"><div class="ic"><table
  <tr><td><img src="/images/klasor.png"/><a href="/Sinif/100.200/DersDosyalari?g2">Slaytlar</a></td><td></td><td></td></tr>
 </table></div></div></body></html>"""
 
-const val LOGIN_PAGE = """<html><body><span id="ctl00_lblMesaj">%ERROR%</span>
-<form method="post" action="./Login.aspx?subSessionId=1&amp;currentURL=x">
+// Laid out like the live page, stray inner <form> included.
+const val LOGIN_PAGE = """<html><body>
+<form method="post" action="./Login.aspx?subSessionId=1&amp;currentURL=https%3a%2f%2fobs.itu.edu.tr%2fback&amp;cookieAdded=true" id="form1">
  <input type="hidden" name="__VIEWSTATE" value="abc+/="/>
- <input type="text" name="ctl00${'$'}ContentPlaceHolder1${'$'}tbUserName"/>
- <input type="password" name="ctl00${'$'}ContentPlaceHolder1${'$'}tbPassword"/>
- <input type="checkbox" name="remember" value="on"/>
- <input type="submit" name="ctl00${'$'}ContentPlaceHolder1${'$'}btnLogin" value="Giriş / Login"/></form></body></html>"""
+ <span id="ctl00_lblMesaj">%ERROR%</span>
+ <input type="hidden" name="ctl00${'$'}ContentPlaceHolder1${'$'}hfAppName" value="&#214;ğrenci"/>
+ <input type="hidden" name="ctl00${'$'}ContentPlaceHolder1${'$'}hfToken"/>
+ <div><form>
+  <input name="ctl00${'$'}ContentPlaceHolder1${'$'}tbUserName" type="text"/>
+  <input name="ctl00${'$'}ContentPlaceHolder1${'$'}tbPassword" type="password"/>
+  <input type="checkbox" name="remember" value="on"/>
+  <input type="submit" name="ctl00${'$'}ContentPlaceHolder1${'$'}btnLogin" value="Giriş&#32;/&#32;Login"/>
+ </form></div>
+</form></body></html>"""
 
 const val IDENTITY_PAGE = """<html><body>
  <div class="card"><table><tr><th>Öğrenci No</th><td>070230329</td></tr><tr><th>Bölüm</th><td>İşletme Mühendisliği</td></tr><tr><th>Seviye</th><td>Lisans</td></tr><tr><th>Durum</th><td>Transfer</td></tr></table><a href="/login/SetIdentity?id=1">Seç</a></div>
