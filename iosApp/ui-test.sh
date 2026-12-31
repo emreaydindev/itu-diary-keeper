@@ -18,7 +18,7 @@ xcrun simctl install "$phone" "build/Build/Products/Debug-iphonesimulator/ITU Di
 
 run() {
   xcodebuild test-without-building -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
-    -destination "id=$phone" -derivedDataPath build -only-testing:"iosAppUITests/DiaryUITests/$1" 2>&1 |
+    -destination "id=$phone" -derivedDataPath build -collect-test-diagnostics never -only-testing:"iosAppUITests/DiaryUITests/$1" 2>&1 |
     grep -vE '^    t = ' || failed=1
 }
 
@@ -66,4 +66,19 @@ run testCheckInOnLateArrival
 recorded arrival
 
 run testTurkish
+
+# What made the app crash, if anything did.
+for report in ~/Library/Logs/DiagnosticReports/ITU*.ips; do
+  [ -f "$report" ] || continue
+  failed=1
+  python3 - "$report" << 'PY'
+import json, sys
+text = open(sys.argv[1]).read()
+body = json.loads(text[text.index("\n"):])
+print("CRASH", sys.argv[1].split("/")[-1], body.get("exception"), body.get("asi"))
+thread = body["threads"][body.get("faultingThread", 0)]
+for frame in (body.get("lastExceptionBacktrace") or thread["frames"])[:30]:
+    print("CRASH   ", body["usedImages"][frame["imageIndex"]].get("name"), frame.get("symbol"))
+PY
+done
 exit $failed

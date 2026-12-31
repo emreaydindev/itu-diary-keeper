@@ -12,7 +12,8 @@ final class DiaryUITests: XCTestCase {
 
     override func tearDown() {
         if (testRun?.totalFailureCount ?? 0) > 0 {
-            shot("failed")
+            shot("failed-\(name.filter { $0.isLetter })")
+            print("APP STATE \(app.state.rawValue)")
             print("APP TREE\n\(app.debugDescription)\nEND APP TREE")
         }
     }
@@ -74,7 +75,7 @@ final class DiaryUITests: XCTestCase {
         tap("Back")
         // Turkish letters are matched without their marks.
         write("turev", into: "Search notes and course files")
-        XCTAssertTrue(find("Zincir kuralı").waitForExistence(timeout: 10), "search missed the note")
+        XCTAssertTrue(find("Türev").waitForExistence(timeout: 10), "search missed the note")
         shot("search")
 
         // Everything is still there after a restart.
@@ -164,6 +165,8 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "no keyboard for \(hint)", line: line)
         app.typeText(text)
         usleep(900_000)
+        let typed = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(typed.waitForExistence(timeout: 5), "typed \(text), but the field differs", line: line)
     }
 
     /// Answers a system permission question.

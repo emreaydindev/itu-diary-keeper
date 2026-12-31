@@ -19,8 +19,10 @@ import kotlin.time.Clock
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import org.jetbrains.compose.resources.getString
@@ -163,7 +165,8 @@ class IosReminders(private val graph: () -> AppGraph) : ReminderScheduler {
                 try {
                     graph().repository.update { it.confirmLecture(lecture) }
                 } finally {
-                    withCompletionHandler()
+                    // iOS crashes the app if this is called from any other thread.
+                    withContext(NonCancellable + Dispatchers.Main) { withCompletionHandler() }
                 }
             }
         }
