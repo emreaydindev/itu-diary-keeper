@@ -6,7 +6,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.cookies.HttpCookies
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.header
 import io.ktor.client.request.request
@@ -14,12 +15,17 @@ import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.Cookie
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
+import io.ktor.http.Url
 import io.ktor.http.parameters
+import io.ktor.http.parseServerSetCookieHeader
+import io.ktor.http.renderCookieHeader
 import io.ktor.http.takeFrom
+import io.ktor.client.network.sockets.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -65,6 +71,7 @@ class ItuSession(
     private val onIdentity: suspend (Identity) -> Unit = {},
 ) {
     private val signedIn = mutableSetOf<String>()
+    private val cookies = AcceptAllCookiesStorage()
     private val lock = Mutex()
 
     suspend fun signIn(site: ItuSite) = lock.withLock { signInLocked(site) }
@@ -141,13 +148,14 @@ class ItuSession(
         var extra = headers
         try {
             repeat(MAX_REDIRECTS) {
-                val response = http.request {
-                    url(url)
-                    method = if (form == null) HttpMethod.Get else HttpMethod.Post
-                    header(HttpHeaders.UserAgent, USER_AGENT)
-                    header(HttpHeaders.AcceptLanguage, "tr-TR,tr;q=0.9,en;q=0.5")
-                    extra.forEach { (name, value) -> header(name, value) }
-                    form?.let { data -> setBody(FormDataContent(parameters { data.forEach { (k, v) -> append(k, v) } })) }
+                val response = try {
+                    exchange(url, form, extra)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Reading a page again is harmless; the password form is never sent twice.
+                    if (form != null || e is SocketTimeoutException || e is HttpRequestTimeoutException) throw e
+                    exchange(url, null, extra)
                 }
                 val location = response.headers[HttpHeaders.Location]
                 if (response.status.value !in 300..399 || location == null) return ItuResponse(url, response)
@@ -161,10 +169,36 @@ class ItuSession(
         } catch (e: ItuException) {
             throw e
         } catch (e: Exception) {
-            throw ItuException.Network(e)
+            throw ItuException.Network(e, url.substringBefore('?').substringAfter("://"))
         }
         throw ItuException.Unexpected("Too many redirects at ${url.substringBefore('?')}")
     }
+
+    private suspend fun exchange(url: String, form: Map<String, String>?, headers: Map<String, String>): HttpResponse {
+        val address = Url(url)
+        val sent = cookies.get(address)
+        val response = http.request {
+            url(url)
+            method = if (form == null) HttpMethod.Get else HttpMethod.Post
+            header(HttpHeaders.UserAgent, USER_AGENT)
+            header(HttpHeaders.AcceptLanguage, "tr-TR,tr;q=0.9,en;q=0.5")
+            if (sent.isNotEmpty()) header(HttpHeaders.Cookie, sent.joinToString("; ", transform = ::renderCookieHeader))
+            headers.forEach { (name, value) -> header(name, value) }
+            form?.let { data -> setBody(FormDataContent(parameters { data.forEach { (k, v) -> append(k, v) } })) }
+        }
+        response.headers.getAll(HttpHeaders.SetCookie).orEmpty().mapNotNull(::readCookie).forEach { cookies.addCookie(address, it) }
+        return response
+    }
+
+    /**
+     * Ktor's HttpCookies plugin fails the whole request over one cookie it can't read, e.g. for an odd date.
+     * Browsers keep such a cookie and ignore the date.
+     */
+    private fun readCookie(header: String): Cookie? =
+        runCatching { parseServerSetCookieHeader(header) }.getOrNull()
+            ?: runCatching {
+                parseServerSetCookieHeader(header.split(';').filterNot { it.trim().startsWith("expires", ignoreCase = true) }.joinToString(";"))
+            }.getOrNull()
 
     companion object {
         fun client(engine: HttpClientEngine): HttpClient = HttpClient(engine) { setUp() }
@@ -172,10 +206,11 @@ class ItuSession(
         private fun HttpClientConfig<*>.setUp() {
             followRedirects = false
             expectSuccess = false
-            install(HttpCookies)
             install(HttpTimeout) {
                 connectTimeoutMillis = 15_000
-                requestTimeoutMillis = 60_000
+                requestTimeoutMillis = 90_000
+                // Kepler can stay silent for a while before it answers; the engines give up after 10 seconds by default.
+                socketTimeoutMillis = 60_000
             }
         }
     }

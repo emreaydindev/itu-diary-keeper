@@ -12,8 +12,16 @@ sealed class ItuException(message: String, cause: Throwable? = null) : Exception
     /** The account has several student records (transfer, double major) and none was chosen yet. */
     class IdentityChoiceRequired(val identities: List<Identity>) : ItuException("Choose a student record")
 
-    class Network(cause: Throwable) : ItuException("Network error: ${cause.message}", cause)
+    /** No usable answer from [at], an address without its query: that can carry sign-in tickets. */
+    class Network(cause: Throwable, at: String = "") : ItuException(
+        listOf(at, cause::class.simpleName.orEmpty(), cause.message.orEmpty().replace(ADDRESS, "").trim().take(120))
+            .filter { it.isNotEmpty() }.joinToString(": "),
+        cause,
+    )
 
     /** ITU answered with something this app doesn't understand. */
     class Unexpected(message: String) : ItuException(message)
 }
+
+/** Addresses inside error messages, which may carry a query. */
+private val ADDRESS = Regex("""\[?(url=)?https?://[^\s\],]+""")

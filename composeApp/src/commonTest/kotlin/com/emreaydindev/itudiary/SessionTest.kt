@@ -30,7 +30,7 @@ class SessionTest {
             if (url.host != "girisv3.itu.edu.tr") assertNull(url.parameters["subSessionId"], "leftover in $url")
             fun redirect(to: String, cookie: String? = null) = respond("", HttpStatusCode.Found, headers {
                 append(HttpHeaders.Location, to)
-                cookie?.let { append(HttpHeaders.SetCookie, "$it; path=/; secure; HttpOnly") }
+                cookie?.let { append(HttpHeaders.SetCookie, "$it; expires=someday; path=/; secure; HttpOnly") }
             })
             fun html(body: String) = respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html; charset=utf-8"))
             val cookies = request.headers[HttpHeaders.Cookie].orEmpty()
@@ -141,6 +141,23 @@ class SessionTest {
         val files = ninova.files("/Sinif/100.200")
         assertEquals(listOf("", "Slaytlar", "Slaytlar"), files.map { it.folder })
         assertFailsWith<ItuException.Unexpected> { ninova.download("/Sinif/100.200/DersDosyalari?g9") }
+    }
+
+    @Test fun aDroppedPageIsReadAgainButThePasswordIsNotSentAgain() = runTest {
+        val sent = mutableListOf<HttpMethod>()
+        var dropped = false
+        val engine = MockEngine { request ->
+            sent += request.method
+            if (request.method == HttpMethod.Post) error("reset [url=https://girisv3.itu.edu.tr/Login.aspx?ticket=secret, x]")
+            if (!dropped) { dropped = true; error("reset") }
+            if (request.url.host == "girisv3.itu.edu.tr") respond(LOGIN_PAGE)
+            else respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://girisv3.itu.edu.tr/Login.aspx"))
+        }
+        val session = ItuSession(ItuSession.client(engine), { Credentials("u", "p", null) })
+        val error = assertFailsWith<ItuException.Network> { session.signIn(KeplerClient.SITE) }
+        assertEquals(listOf(HttpMethod.Get, HttpMethod.Get, HttpMethod.Get, HttpMethod.Post), sent)
+        assertTrue(error.message!!.startsWith("girisv3.itu.edu.tr/Login.aspx: "), error.message)
+        assertFalse("secret" in error.message!!)
     }
 
     @Test fun linksResolveAsInABrowser() {
